@@ -1,6 +1,4 @@
-cmake_minimum_required(VERSION 3.7)
-
-project(lapack_test_src VERSION 1.0.0)
+cmake_minimum_required(VERSION 3.12)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -15,17 +13,16 @@ endif()
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-find_package(Qt5 COMPONENTS Widgets REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+
+qt_standard_project_setup()
+
+find_package(Qt6 COMPONENTS Widgets REQUIRED)
 find_package(LAPACK REQUIRED)
 find_package(GSL REQUIRED)
-
-include_directories(${PROJECT_SOURCE_DIR}
-                    ${CMAKE_CURRENT_BINARY_DIR}
-                    ${Qt5Widgets_INCLUDE_DIRS}
-                    ${Qt5Core_INCLUDE_DIRS}
-                    ${Qt5Gui_INCLUDE_DIRS}
-                    ${LAPACK_INCLUDE_DIRS}
-                    )
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LAPACKE REQUIRED lapacke)
+pkg_check_modules(FLEXIBLAS REQUIRED flexiblas)
 
 set(HEADERS
     ui/MatrixWidget.h
@@ -50,27 +47,34 @@ set(SOURCES
 set(RESOURCES
 )
 
-qt5_wrap_ui(UIS_HDRS ${FORMS} )
+if (BUILD_SHARED)
+    add_library(${PROJECT_NAME} SHARED ${HEADERS} ${SOURCES} ${FORMS})
+else ()
+    add_library(${PROJECT_NAME} STATIC ${HEADERS} ${SOURCES} ${FORMS})
+endif()
 
-include_directories( ui )
-include_directories( math )
-
-add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS} ${UIS_HDRS}
-    ${RESOURCES} ${LAPACK_LIBRARIES})
-
-target_link_libraries(${PROJECT_NAME} Qt5::Widgets GSL::gsl GSL::gslcblas
-    ${LAPACK_LIBRARIES})
-
-set(${PROJECT_NAME}_RUNTIME_LIBRARY_DIRS ${CMAKE_INSTALL_LIBDIR} )
+#set(${PROJECT_NAME}_RUNTIME_LIBRARY_DIRS ${CMAKE_INSTALL_LIBDIR} )
+target_include_directories( ${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/math
+    ${LAPACKE_INCLUDE_DIRS}
+    ${FLEXIBLAS_INCLUDE_DIRS}
+    ${Qt6Core_INCLUDE_DIRS}
+    ${Qt6Widgets_INCLUDE_DIRS}
+)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
-    $<INSTALL_INTERFACE:include/${PROJECT_NAME}> ${LAPACK_INCLUDE_DIRS})
-
-include(GNUInstallDirs)
-install(TARGETS ${PROJECT_NAME}
-  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  RUNTIME DESTINATION lib
+        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
 )
+
+target_include_directories(${PROJECT_NAME} PUBLIC
+                           "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+                           "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets GSL::gsl GSL::gslcblas ${LAPACK_LIBRARIES} ${LAPACKE_LIBRARIES})
+
 
 install(FILES ${HEADERS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME})
 
