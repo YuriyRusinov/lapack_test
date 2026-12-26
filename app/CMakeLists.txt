@@ -30,9 +30,6 @@ set(SOURCES
     main.cpp
 )
 
-set(RESOURCES
-)
-
 qt_add_executable(app_${PROJECT_NAME} ${SOURCES} ${HEADERS} ${FORMS})
 
 if(UNIX)
