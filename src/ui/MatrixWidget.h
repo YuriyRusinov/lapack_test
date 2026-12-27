@@ -42,16 +42,6 @@ private slots:
     void spAColumnsValueChanged( int val );
     void spBColumnsValueChanged( int val );
 
-    void matrixA_addRow();
-    void matrixB_addRow();
-    void matrixA_removeRow();
-    void matrixB_removeRow();
-
-    void matrixA_addColumn();
-    void matrixB_addColumn();
-    void matrixA_removeColumn();
-    void matrixB_removeColumn();
-
     void calcSolution();
     void close();
 

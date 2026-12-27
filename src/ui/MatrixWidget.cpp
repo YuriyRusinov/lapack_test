@@ -52,78 +52,6 @@ void MatrixWidget::setMatrixResultsModel( QAbstractItemModel* matrixResModel ) {
         delete oldModel;
 }
 
-void MatrixWidget::matrixA_addRow() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
-    if( !matrMod )
-        return;
-    int nr = matrMod->rowCount();
-    bool isIns = matrMod->insertRows( nr, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isIns << nr;
-}
-
-void MatrixWidget::matrixB_addRow() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
-    if( !matrMod )
-        return;
-    int nr = matrMod->rowCount();
-    bool isIns = matrMod->insertRows( nr, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isIns << nr;
-}
-
-void MatrixWidget::matrixA_removeRow() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
-    if( !matrMod )
-        return;
-    int nr = matrMod->rowCount();
-    bool isRemoved = matrMod->removeRows( nr-1, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isRemoved << nr;
-}
-
-void MatrixWidget::matrixB_removeRow() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
-    if( !matrMod )
-        return;
-    int nr = matrMod->rowCount();
-    bool isRemoved = matrMod->removeRows( nr-1, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isRemoved << nr;
-}
-
-void MatrixWidget::matrixA_addColumn() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
-    if( !matrMod )
-        return;
-    int nc = matrMod->columnCount();
-    bool isIns = matrMod->insertColumns( nc, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isIns << nc;
-}
-
-void MatrixWidget::matrixB_addColumn() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
-    if( !matrMod )
-        return;
-    int nc = matrMod->columnCount();
-    bool isIns = matrMod->insertColumns( nc, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isIns << nc;
-}
-
-void MatrixWidget::matrixA_removeColumn() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
-    if( !matrMod )
-        return;
-    int nc = matrMod->columnCount();
-    bool isRemoved = matrMod->removeColumns( nc-1, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isRemoved << nc;
-}
-
-void MatrixWidget::matrixB_removeColumn() {
-    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
-    if( !matrMod )
-        return;
-    int nc = matrMod->columnCount();
-    bool isRemoved = matrMod->removeColumns( nc-1, 1 );
-    qDebug() << __PRETTY_FUNCTION__ << isRemoved << nc;
-}
-
 void MatrixWidget::calcSolution() {
     LMatrix* matrA = getMatrix( m_UI->spMatrixARows, m_UI->spMatrixAColumns, m_UI->tvMatrixA->model() );
     LMatrix* matrB = getMatrix( m_UI->spMatrixBRows, m_UI->spMatrixBColumns, m_UI->tvMatrixB->model() );
@@ -186,39 +114,47 @@ void MatrixWidget::viewMatrixRes( LMatrix* C ) {
 }
 
 void MatrixWidget::spARowsValueChanged( int val ) {
-    int nr = m_UI->tvMatrixA->model()->rowCount();
-    qDebug() << __PRETTY_FUNCTION__ << val << nr;
-    if( val > nr )
-        this->matrixA_addRow();
-    else if( val < nr )
-        this->matrixA_removeRow();
+    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
+    if( !matrMod )
+        return;
+    const int n = matrMod->rowCount();
+    if( val > n )
+        matrMod->insertRows( n, val - n );
+    else if( val < n )
+        matrMod->removeRows( val, n - val );
 }
 
 void MatrixWidget::spBRowsValueChanged( int val ) {
-    int nr = m_UI->tvMatrixB->model()->rowCount();
-    qDebug() << __PRETTY_FUNCTION__ << val << nr;
-    if( val > nr )
-        this->matrixB_addRow();
-    else if( val < nr )
-        this->matrixB_removeRow();
+    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
+    if( !matrMod )
+        return;
+    const int n = matrMod->rowCount();
+    if( val > n )
+        matrMod->insertRows( n, val - n );
+    else if( val < n )
+        matrMod->removeRows( val, n - val );
 }
 
 void MatrixWidget::spAColumnsValueChanged( int val ) {
-    int nc = m_UI->tvMatrixA->model()->columnCount();
-    qDebug() << __PRETTY_FUNCTION__ << val << nc;
-    if( val > nc )
-        this->matrixA_addColumn();
-    else if( val < nc )
-        this->matrixA_removeColumn();
+    QAbstractItemModel* matrMod = m_UI->tvMatrixA->model();
+    if( !matrMod )
+        return;
+    const int n = matrMod->columnCount();
+    if( val > n )
+        matrMod->insertColumns( n, val - n );
+    else if( val < n )
+        matrMod->removeColumns( val, n - val );
 }
 
 void MatrixWidget::spBColumnsValueChanged( int val ) {
-    int nc = m_UI->tvMatrixB->model()->columnCount();
-    qDebug() << __PRETTY_FUNCTION__ << val << nc;
-    if( val > nc )
-        this->matrixB_addColumn();
-    else if( val < nc )
-        this->matrixB_removeColumn();
+    QAbstractItemModel* matrMod = m_UI->tvMatrixB->model();
+    if( !matrMod )
+        return;
+    const int n = matrMod->columnCount();
+    if( val > n )
+        matrMod->insertColumns( n, val - n );
+    else if( val < n )
+        matrMod->removeColumns( val, n - val );
 }
 
 void MatrixWidget::initMatrices( QAbstractItemView* tv, QSpinBox* spRow, QSpinBox* spCol ) {

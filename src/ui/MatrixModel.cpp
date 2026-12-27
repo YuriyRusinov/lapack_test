@@ -91,11 +91,11 @@ bool MatrixModel::insertColumns(int column, int count, const QModelIndex& parent
 
 bool MatrixModel::removeRows(int row, int count, const QModelIndex& parent) {
     qDebug() << __PRETTY_FUNCTION__ << row << count << parent;
-    if( parent.isValid() || row > m_MatrixData.rowCount()-count )
+    if( parent.isValid() || row < 0 || count <= 0 || row > m_MatrixData.rowCount()-count )
         return false;
     beginRemoveRows( parent, row, row+count-1 );
     for(int i=0; i<count; i++ ) {
-        m_MatrixData.removeRow(i);
+        m_MatrixData.removeRow(row);
     }
     endRemoveRows();
     return true;
@@ -103,11 +103,11 @@ bool MatrixModel::removeRows(int row, int count, const QModelIndex& parent) {
 
 bool MatrixModel::removeColumns(int column, int count, const QModelIndex& parent) {
     qDebug() << __PRETTY_FUNCTION__ << column << count << parent;
-    if( parent.isValid() || column > m_MatrixData.columnCount()-count )
+    if( parent.isValid() || column < 0 || count <= 0 || column > m_MatrixData.columnCount()-count )
         return false;
     beginRemoveColumns( parent, column, column+count-1 );
     for(int i=0; i<count; i++ ) {
-        m_MatrixData.removeColumn(i);
+        m_MatrixData.removeColumn(column);
     }
     endRemoveColumns();
     return true;

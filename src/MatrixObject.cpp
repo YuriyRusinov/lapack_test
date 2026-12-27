@@ -1,3 +1,8 @@
+#include <QMessageBox>
+
+#include <exception>
+#include <memory>
+
 #include <LMatrix.h>
 #include "MatrixObject.h"
 #include "MatrixWidget.h"
@@ -20,34 +25,37 @@ void MatrixObject::calcSolution(LMatrix* matrA, LMatrix* matrB, int matrOp) {
     if( matrA == nullptr || matrB == nullptr || matrOp < 0 )
         return;
 
-    MatrixOper op = (MatrixOper)matrOp;
-    LMatrix* matrC = nullptr;
-    switch( op ) {
-        case MatrixOper::Matrix_UNDEF: default: return; break;
-        case MatrixOper::Matrix_ADD: {
-                                         matrC = new LMatrix(*matrA);
-                                         *matrC += *matrB;
-                                         break;
-        }
-        case MatrixOper::Matrix_SUB: {
-                                         matrC = new LMatrix(*matrA);
-                                         *matrC -= *matrB;
-                                         break;
-        }
-        case MatrixOper::Matrix_MULT: {
-                                          matrC = new LMatrix(*matrA);
-                                          *matrC *= *matrB;
-                                          break;
-        }
-        case MatrixOper::Matrix_SOLVE: {
-                                           matrC = new LMatrix(*matrB);
-                                           LMatrix *matrAW = new LMatrix(*matrA);
-                                           matrAW->linearSolve( *matrC );
-                                           delete matrAW;
-                                           break;
+    std::unique_ptr<LMatrix> matrC;
+    try {
+        switch( static_cast<MatrixOper>(matrOp) ) {
+            case MatrixOper::Matrix_ADD:
+                matrC = std::make_unique<LMatrix>(*matrA);
+                *matrC += *matrB;
+                break;
+            case MatrixOper::Matrix_SUB:
+                matrC = std::make_unique<LMatrix>(*matrA);
+                *matrC -= *matrB;
+                break;
+            case MatrixOper::Matrix_MULT:
+                matrC = std::make_unique<LMatrix>(*matrA);
+                *matrC *= *matrB;
+                break;
+            case MatrixOper::Matrix_SOLVE: {
+                matrC = std::make_unique<LMatrix>(*matrB);
+                LMatrix matrAW(*matrA);
+                matrAW.linearSolve( *matrC );
+                break;
+            }
+            default:
+                return;
         }
     }
-//    std::cout << *matrC << std::endl;
-    emit sendMatrResult( matrC );
+    catch( const std::exception& e ) {
+        QMessageBox::warning( qobject_cast<QWidget*>(sender()),
+                              tr("Calculation failed"),
+                              QString::fromUtf8( e.what() ) );
+        return;
+    }
 
+    emit sendMatrResult( matrC.get() );
 }
